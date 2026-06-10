@@ -1,10 +1,5 @@
 const User = require("../models/user.js");
-const cloudinary = require(
-  "../config/cloudinary"
-);
-
-const streamifier =
-  require("streamifier");
+const imageDataUrl = require("../utils/imageDataUrl");
 
 
 
@@ -114,68 +109,9 @@ const updateProfilePicture =
           });
       }
 
-      if (
-        user.profilePic
-          ?.publicId
-      ) {
-        await cloudinary
-          .uploader
-          .destroy(
-            user.profilePic
-              .publicId
-          );
-      }
-
-      const uploadImage =
-        () =>
-          new Promise(
-            (
-              resolve,
-              reject
-            ) => {
-              const stream =
-                cloudinary
-                  .uploader
-                  .upload_stream(
-                    {
-                      folder:
-                        "storyhub/profile"
-                    },
-                    (
-                      error,
-                      result
-                    ) => {
-                      if (
-                        result
-                      ) {
-                        resolve(
-                          result
-                        );
-                      } else {
-                        reject(
-                          error
-                        );
-                      }
-                    }
-                  );
-
-              streamifier.createReadStream(
-                req.file.buffer
-              ).pipe(
-                stream
-              );
-            }
-          );
-
-      const result =
-        await uploadImage();
-
       user.profilePic = {
         url:
-          result.secure_url,
-
-        publicId:
-          result.public_id
+          imageDataUrl(req.file)
       };
 
       await user.save();

@@ -8,8 +8,7 @@ const postSchema = new mongoose.Schema(
     },
 
     image: {
-      url: String,
-      publicId: String
+      url: String
     },
 
     user: {

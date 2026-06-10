@@ -1,13 +1,7 @@
 const Post =
   require("../models/post.js");
 
-const cloudinary =
-  require(
-    "../config/cloudinary"
-  );
-
-const streamifier =
-  require("streamifier");
+const imageDataUrl = require("../utils/imageDataUrl");
 
 
   const createPost =
@@ -24,54 +18,6 @@ const streamifier =
           });
       }
 
-      const uploadImage =
-        () =>
-          new Promise(
-            (
-              resolve,
-              reject
-            ) => {
-              const stream =
-                cloudinary
-                  .uploader
-                  .upload_stream(
-                    {
-                      folder:
-                        "storyhub/posts"
-                    },
-                    (
-                      error,
-                      result
-                    ) => {
-                      if (
-                        result
-                      ) {
-                        resolve(
-                          result
-                        );
-                      } else {
-                        reject(
-                          error
-                        );
-                      }
-                    }
-                  );
-
-              streamifier
-                .createReadStream(
-                  req.file.buffer
-                )
-                .pipe(
-                  stream
-                );
-            }
-          );
-
-      const result =
-        await uploadImage();
-
-     
-
       const post =
         await Post.create({
           caption:
@@ -79,10 +25,7 @@ const streamifier =
 
           image: {
             url:
-              result.secure_url,
-
-            publicId:
-              result.public_id
+              imageDataUrl(req.file)
           },
 
           user:
@@ -186,17 +129,6 @@ const streamifier =
             message:
               "Unauthorized"
           });
-      }
-
-      if (
-        post.image.publicId
-      ) {
-        await cloudinary
-          .uploader
-          .destroy(
-            post.image
-              .publicId
-          );
       }
 
       await post.deleteOne();

@@ -2,6 +2,21 @@ const User = require("../models/user.js");
 const bcrypt = require("bcrypt");
 const generateToken = require("../utils/generateTokens");
 
+const cookieOptions = {
+  httpOnly: true,
+  secure: process.env.NODE_ENV === "production",
+  sameSite:
+    process.env.NODE_ENV === "production"
+      ? "none"
+      : "lax",
+  maxAge:
+    7 *
+    24 *
+    60 *
+    60 *
+    1000
+};
+
 
 // REGISTER USER
 
@@ -60,18 +75,7 @@ const registerUser = async (
     res.cookie(
       "token",
       token,
-      {
-        httpOnly: true,
-        secure: false,
-        sameSite: "lax",
-    
-        maxAge:
-          7 *
-          24 *
-          60 *
-          60 *
-          1000
-      }
+      cookieOptions
     );
 
     res.status(201).json({
@@ -136,17 +140,7 @@ const loginUser = async (
     res.cookie(
       "token",
       token,
-      {
-        httpOnly: true,
-        secure: false,
-        sameSite: "lax",
-        maxAge:
-          7 *
-          24 *
-          60 *
-          60 *
-          1000
-      }
+      cookieOptions
     );
 
     res.status(200).json({
@@ -181,6 +175,7 @@ const logoutUser = async (
       "token",
       "",
       {
+        ...cookieOptions,
         expires: new Date(0)
       }
     );
